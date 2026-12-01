@@ -104,6 +104,15 @@ namespace ModbusTCP.Client
         }
 
         //0x05 - Write Single Coil
+        public void WriteSingleCoil(UInt16 coil, bool value)
+        {
+            var wscRequest =
+                ModbusTCPADU.Wrap(
+                    TransactionID,
+                    WriteSingleCoilPDU.Request(coil, value));
+
+            var response = SendRequest(wscRequest);
+        }
         //0x06 - Write Single Register
         //0x07 - Read Exception Status (Serial only - do not implement)
         //0x08 - Diagnostics (serial only - do not implement)

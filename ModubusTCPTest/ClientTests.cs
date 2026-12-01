@@ -128,6 +128,18 @@ namespace ModubusTCPTest
             client.Disconnect();
         }
 
+        [Fact(DisplayName = "Code 0x03: Read multiple registers", DisableParallelization = true)]
+        public void Read_multiple_registers()
+        {
+            var testValues = new short[] { 2564, 9999, 9876 };
+            serverFixture.MemoryModel.Write4x(1000, testValues);
+            serverFixture.MBServer.RespondWithError = false;
+            MBTCPClient client = new MBTCPClient(testIp);
+            var regs = client.ReadHoldingRegisters(1000, 3).ToList();
+            client.Disconnect();
+            regs.Should().HaveCount(3).And.ContainInOrder(testValues);
+        }
+
         [Fact(DisplayName = "Code 0x04: Read Input Registers")]
         public void Read_Input_Registers()
         {
@@ -160,6 +172,24 @@ namespace ModubusTCPTest
             readValues.Should().HaveCount(testValues.Count()).And.ContainInOrder(testValues);
         }
 
+        [Fact(DisplayName = "Code 0x05: Write Single Coil")]
+        public void Write_Single_Coil()
+        {
+            MBTCPClient client = new MBTCPClient(testIp);
+            UInt16 coilAddress = (UInt16)Random.Shared.Next(0, 200);
+
+            serverFixture.MemoryModel.Write0x(coilAddress, new bool[] { false });
+            serverFixture.MBServer.RespondWithError = false;
+
+            client.WriteSingleCoil(coilAddress, true);
+            var coilStatus = serverFixture.MemoryModel.Read0x(coilAddress, 1).First();
+            coilStatus.Should().BeTrue();
+
+            client.WriteSingleCoil(coilAddress, false);
+            coilStatus = serverFixture.MemoryModel.Read0x(coilAddress, 1).First();
+            coilStatus.Should().BeFalse();
+        }
+
         [Fact(DisplayName = "Code 0x10: Write Single Register")]
         public void Write_register()
         {
@@ -172,18 +202,6 @@ namespace ModubusTCPTest
             var values = serverFixture.MemoryModel.Read4x(1001, 1);
 
             values.First().Should().Be(testValue);
-        }
-
-        [Fact(DisplayName = "Code 0x03: Read multiple registers", DisableParallelization = true)]
-        public void Read_multiple_registers()
-        {
-            var testValues = new short[] { 2564, 9999, 9876 };
-            serverFixture.MemoryModel.Write4x(1000, testValues);
-            serverFixture.MBServer.RespondWithError = false;
-            MBTCPClient client = new MBTCPClient(testIp);
-            var regs = client.ReadHoldingRegisters(1000, 3).ToList();
-            client.Disconnect();
-            regs.Should().HaveCount(3).And.ContainInOrder(testValues);
         }
 
         [Fact(DisplayName = "Code 0x10: Write multiple registers")]

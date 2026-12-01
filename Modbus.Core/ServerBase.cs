@@ -44,7 +44,7 @@ namespace Modbus.Core
                 case ModbusFunctionCode.ReadInputRegisters:
                     return ReadInputRegisters(ReadInputRegistersPDU.Request(requestPDU));
                 case ModbusFunctionCode.ForceSingleCoil:
-                    break;
+                    return WriteSingleCoil(WriteSingleCoilPDU.Request(requestPDU));
                 case ModbusFunctionCode.PresetSingleRegister:
                     break;
                 case ModbusFunctionCode.ReadExceptionStatus:
@@ -185,6 +185,24 @@ namespace Modbus.Core
 
         }
         //0x05 - Write Single Coil
+        public virtual PDU WriteSingleCoil(WriteSingleCoilPDU.WriteSingleCoilRequest request)
+        {
+            if (request.Coil < 0 || request.Coil > 65535)
+            {
+                return WriteSingleCoilPDU.ExceptionResponse(ExceptionCode.IllegalDataAddress);
+            }
+
+            try
+            {
+                MemoryModel.Write0x(request.Coil, [request.Value]);
+                return WriteSingleCoilPDU.ValidResponse(request.Coil, MemoryModel.Read0x(request.Coil, 1).First());
+            }
+            catch
+            {
+                return WriteSingleCoilPDU.ExceptionResponse(ExceptionCode.ServerDeviceFailure);
+            }
+        }
+
         //0x06 - Write Single Register
         //0x07 - Read Exception Status (Serial only - do not implement)
         //0x08 - Diagnostics (serial only - do not implement)
