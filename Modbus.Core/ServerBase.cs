@@ -42,7 +42,7 @@ namespace Modbus.Core
                 case ModbusFunctionCode.ReadHoldingRegisters:
                     return ReadHoldingRegisters(ReadHoldingRegistersPDU.Request(requestPDU));
                 case ModbusFunctionCode.ReadInputRegisters:
-                    break;
+                    return ReadInputRegisters(ReadInputRegistersPDU.Request(requestPDU));
                 case ModbusFunctionCode.ForceSingleCoil:
                     break;
                 case ModbusFunctionCode.PresetSingleRegister:
@@ -119,7 +119,6 @@ namespace Modbus.Core
 
 
         //0x02 - Read Discrete Inputs
-
         public virtual PDU ReadDiscreteInputs(ReadDiscreteInputsPDU.ReadDiscreteInputsRequest request)
         {
             if (request.Quantity < 1 || request.Quantity > 2000)
@@ -158,11 +157,33 @@ namespace Modbus.Core
             }
             catch
             {
-                return ReadHoldingRegistersPDU.ExceptionResponse(ExceptionCode.ServerDeviceBusy);
+                return ReadHoldingRegistersPDU.ExceptionResponse(ExceptionCode.ServerDeviceFailure);
             }
 
         }
+
         //0x04 - Read Input Registers
+        public virtual PDU ReadInputRegisters(ReadInputRegistersPDU.ReadInputRegistersRequest request)
+        {
+            if (request.Quantity < 1 || request.Quantity > 125)
+            {
+                return ReadInputRegistersPDU.ExceptionResponse(ExceptionCode.IllegalDataValue);
+            }
+            if (request.StartingAddress < 0 || request.StartingAddress + request.Quantity > 65535)
+            {
+                return ReadInputRegistersPDU.ExceptionResponse(ExceptionCode.IllegalDataAddress);
+            }
+
+            try
+            {
+                return ReadInputRegistersPDU.ValidResponse(MemoryModel.Read3x(request.StartingAddress, request.Quantity));
+            }
+            catch
+            {
+                return ReadInputRegistersPDU.ExceptionResponse(ExceptionCode.ServerDeviceFailure);
+            }
+
+        }
         //0x05 - Write Single Coil
         //0x06 - Write Single Register
         //0x07 - Read Exception Status (Serial only - do not implement)

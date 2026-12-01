@@ -102,7 +102,7 @@
             : PDU
         {
             public ExceptionCode ExceptionCode { get; private set; }
-            public WriteMultipleRegistersExceptionResponse(ExceptionCode exceptionCode)
+            internal WriteMultipleRegistersExceptionResponse(ExceptionCode exceptionCode)
                 : base(ModbusFunctionCode.ReadHoldingRegisters)
             {
                 if (exceptionCode != (ExceptionCode.IllegalFunction |
@@ -120,7 +120,5 @@
                 };
             }
         }
-
-
     }
 }

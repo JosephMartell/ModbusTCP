@@ -123,7 +123,7 @@ namespace Modbus.Core
         {
             public ExceptionCode ExceptionCode { get; set; }
 
-            public ReadDiscreteInputsExceptionResponse(ExceptionCode exceptionCode)
+            internal ReadDiscreteInputsExceptionResponse(ExceptionCode exceptionCode)
                 : base(ModbusFunctionCode.ReadDiscreteInputs | ModbusFunctionCode.ErrorMask)
             {
                 ExceptionCode = exceptionCode;

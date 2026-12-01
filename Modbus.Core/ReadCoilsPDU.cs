@@ -84,7 +84,7 @@
             : PDU
         {
             public IEnumerable<bool> CoilStatus { get; set; }
-            public ReadCoilsValidResponse(IEnumerable<bool> coilStatus)
+            internal ReadCoilsValidResponse(IEnumerable<bool> coilStatus)
                 : base(ModbusFunctionCode.ReadCoils)
             {
                 CoilStatus = coilStatus;
@@ -114,7 +114,6 @@
             }
         }
 
-
         public static ReadCoilsExceptionResponse ExceptionResponse(ExceptionCode exceptionCode)
         {
             return new ReadCoilsExceptionResponse(exceptionCode);
@@ -124,7 +123,7 @@
             : PDU
         {
             public ExceptionCode ExceptionCode { get; set; }
-            public ReadCoilsExceptionResponse(ExceptionCode exceptionCode)
+            internal ReadCoilsExceptionResponse(ExceptionCode exceptionCode)
                 : base(ModbusFunctionCode.ReadCoils | ModbusFunctionCode.ErrorMask)
             {
                 ExceptionCode = exceptionCode;

@@ -8,18 +8,6 @@
             return new ReadHoldingRegistersRequest(address, length);
         }
 
-        //public static ReadHoldingRegistersRequest Request(IEnumerable<byte> requestBytes)
-        //{
-        //    if (requestBytes.Count() != 5)
-        //    {
-        //        throw new ArgumentException("Invalid request bytes for ReadHoldingRegisters.");
-        //    }
-
-        //    UInt16 address = UInt16Extensions.FromBytes(requestBytes.Skip(1).First(), requestBytes.Skip(2).First());
-        //    UInt16 length = UInt16Extensions.FromBytes(requestBytes.Skip(3).First(), requestBytes.Skip(4).First());
-        //    return new ReadHoldingRegistersRequest(address, length);
-        //}
-
         public static ReadHoldingRegistersRequest Request(PDU requestPDU)
         {
             if (requestPDU.FunctionCode != ModbusFunctionCode.ReadHoldingRegisters)
@@ -44,7 +32,7 @@
         {
             public UInt16 Address { get; private set; }
             public UInt16 Length { get; private set; }
-            public ReadHoldingRegistersRequest(UInt16 address, UInt16 length)
+            internal ReadHoldingRegistersRequest(UInt16 address, UInt16 length)
                 : base(ModbusFunctionCode.ReadHoldingRegisters)
             {
                 Address = address;
@@ -63,7 +51,6 @@
             }
 
         }
-
 
         public static ReadHoldingRegistersValidResponse ValidResponse(IEnumerable<Int16> data)
         {
@@ -122,7 +109,6 @@
             }
         }
 
-
         public static ReadHoldingRegistersExceptionResponse ExceptionResponse(ExceptionCode exceptionCode)
         {
             return new ReadHoldingRegistersExceptionResponse(exceptionCode);
@@ -132,7 +118,7 @@
             : PDU
         {
             public ExceptionCode ExceptionCode { get; private set; }
-            public ReadHoldingRegistersExceptionResponse(ExceptionCode exceptionCode)
+            internal ReadHoldingRegistersExceptionResponse(ExceptionCode exceptionCode)
                 : base(ModbusFunctionCode.ReadHoldingRegisters | ModbusFunctionCode.ErrorMask)
             {
                 if (exceptionCode != (ExceptionCode.IllegalFunction |

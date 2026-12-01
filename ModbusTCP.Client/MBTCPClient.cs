@@ -88,6 +88,21 @@ namespace ModbusTCP.Client
         }
 
         //0x04 - Read Input Registers
+        public IEnumerable<Int16> ReadInputRegisters(UInt16 startRegister, UInt16 count)
+        {
+            var rirRequest =
+                ModbusTCPADU.Wrap(
+                    TransactionID,
+                    ReadInputRegistersPDU.Request(startRegister, count));
+            var response = SendRequest(rirRequest);
+            if (response.PDU.IsExceptionResponse())
+            {
+                throw new Exception("Recieved error response");
+            }
+            var rirResponse = ReadInputRegistersPDU.ValidResponse(response.PDU);
+            return rirResponse.Values; 
+        }
+
         //0x05 - Write Single Coil
         //0x06 - Write Single Register
         //0x07 - Read Exception Status (Serial only - do not implement)

@@ -128,6 +128,38 @@ namespace ModubusTCPTest
             client.Disconnect();
         }
 
+        [Fact(DisplayName = "Code 0x04: Read Input Registers")]
+        public void Read_Input_Registers()
+        {
+            MBTCPClient client = new MBTCPClient(testIp);
+            UInt16 startingRegister = (UInt16)Random.Shared.Next(0, 200);
+
+            var testValues = new List<Int16>()
+            {
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+                (Int16)Random.Shared.Next(-20000, 20000),
+            };
+            serverFixture.MemoryModel.Write3x(startingRegister, testValues);
+            serverFixture.MBServer.RespondWithError = false;
+
+            var readValues = client.ReadInputRegisters(startingRegister, (UInt16)testValues.Count);
+            client.Disconnect();
+            readValues.Should().HaveCount(testValues.Count()).And.ContainInOrder(testValues);
+        }
+
         [Fact(DisplayName = "Code 0x10: Write Single Register")]
         public void Write_register()
         {
