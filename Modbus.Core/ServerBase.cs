@@ -46,7 +46,7 @@ namespace Modbus.Core
                 case ModbusFunctionCode.ForceSingleCoil:
                     return WriteSingleCoil(WriteSingleCoilPDU.Request(requestPDU));
                 case ModbusFunctionCode.PresetSingleRegister:
-                    break;
+                    return WriteSingleRegister(WriteSingleRegisterPDU.Request(requestPDU));
                 case ModbusFunctionCode.ReadExceptionStatus:
                     break;
                 case ModbusFunctionCode.Diagnostics:
@@ -64,7 +64,7 @@ namespace Modbus.Core
                 case ModbusFunctionCode.PollController:
                     break;
                 case ModbusFunctionCode.ForceMultipleCoils:
-                    break;
+                    return WriteMultipleCoils(WriteMultipleCoilsPDU.Request(requestPDU));
                 case ModbusFunctionCode.WriteMultipleRegisters:
                     return WriteMultipleRegisters(WriteMultipleRegistersPDU.Request(requestPDU));
                 case ModbusFunctionCode.ReportSlaveID:
@@ -204,11 +204,54 @@ namespace Modbus.Core
         }
 
         //0x06 - Write Single Register
+        public virtual PDU WriteSingleRegister(WriteSingleRegisterPDU.WriteSingleRegisterRequest request)
+        {
+            try
+            {
+                MemoryModel.Write4x(request.Address, [request.Value]);
+                return WriteSingleRegisterPDU.ValidResponse(request.Address, request.Value);
+            }
+            catch
+            {
+                return WriteSingleRegisterPDU.ExceptionResponse(ExceptionCode.ServerDeviceFailure);
+            }
+        }
+
         //0x07 - Read Exception Status (Serial only - do not implement)
         //0x08 - Diagnostics (serial only - do not implement)
         //0x0b - Get CommEvent Counter (serial only - do not implement)
         //0x0c - Get Comm Event Log (serial only - do not implement)
         //0x0f - Write Multiple Coils
+        public virtual PDU WriteMultipleCoils(WriteMultipleCoilsPDU.WriteMultipleCoilsRequest request)
+        {
+            if (request.Values.Count() > 2000)
+            {
+                return WriteMultipleCoilsPDU.ExceptionResponse(ExceptionCode.IllegalDataValue);
+            }
+
+            var bytes = request.GetBytes();
+            var byteCount = bytes[5];
+            if (byteCount != (Math.Ceiling(request.Values.Count() / 8.0)))
+            {
+                return WriteMultipleCoilsPDU.ExceptionResponse(ExceptionCode.IllegalDataValue);
+            }
+
+            if (request.StartingAddress + request.Values.Count() > 65535)
+            {
+                return WriteMultipleCoilsPDU.ExceptionResponse(ExceptionCode.IllegalDataAddress);
+            }
+
+            try
+            {
+                MemoryModel.Write0x(request.StartingAddress, request.Values);
+                return WriteMultipleCoilsPDU.ValidResponse(request.StartingAddress, (UInt16)request.Values.Count());
+            }
+            catch
+            {
+                return WriteMultipleCoilsPDU.ExceptionResponse(ExceptionCode.ServerDeviceFailure);
+            }
+        }
+
         //0x10 - Write Multiple Registers
         public virtual PDU WriteMultipleRegisters(WriteMultipleRegistersPDU.WriteMultipleRegistersRequest request)
         {

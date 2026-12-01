@@ -114,11 +114,30 @@ namespace ModbusTCP.Client
             var response = SendRequest(wscRequest);
         }
         //0x06 - Write Single Register
+        public void WriteSingleRegister(UInt16 address, Int16 value)
+        {
+            var wsrRequest =
+                ModbusTCPADU.Wrap(
+                    TransactionID,
+                    WriteSingleRegisterPDU.Request(address, value));
+
+            var response = SendRequest(wsrRequest);
+        }
+
         //0x07 - Read Exception Status (Serial only - do not implement)
         //0x08 - Diagnostics (serial only - do not implement)
         //0x0b - Get CommEvent Counter (serial only - do not implement)
         //0x0c - Get Comm Event Log (serial only - do not implement)
         //0x0f - Write Multiple Coils
+        public void WriteMultipleCoils(UInt16 startAddress, IEnumerable<bool> values)
+        {
+            var wmcRequest =
+                ModbusTCPADU.Wrap(
+                    TransactionID,
+                    WriteMultipleCoilsPDU.Request(startAddress, values));
+            var response = SendRequest(wmcRequest);
+        }
+
         //0x10 - Write Multiple Registers
         public void WriteMultipleRegisters(UInt16 startRegister, IEnumerable<Int16> values)
         {

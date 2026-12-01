@@ -53,7 +53,7 @@ namespace ModubusTCPTest
         }
 
         [Fact(DisplayName = "Code 0x01: Read coils")]
-        public void Read__coils()
+        public void Read_coils()
         {
             MBTCPClient client = new MBTCPClient(testIp);
 
@@ -188,6 +188,56 @@ namespace ModubusTCPTest
             client.WriteSingleCoil(coilAddress, false);
             coilStatus = serverFixture.MemoryModel.Read0x(coilAddress, 1).First();
             coilStatus.Should().BeFalse();
+            client.Disconnect();
+        }
+
+        [Fact(DisplayName = "Code 0x06: Write Single Register")]
+        public void Write_Single_Register()
+        {
+            MBTCPClient client = new MBTCPClient(testIp);
+            UInt16 registerAddress = (UInt16)Random.Shared.Next(0, 200);
+            serverFixture.MemoryModel.Write4x(registerAddress, new Int16[] { 0 });
+            serverFixture.MBServer.RespondWithError = false;
+            Int16 testValue = (Int16)Random.Shared.Next(-20000, 20000);
+            client.WriteSingleRegister(registerAddress, testValue);
+            var regValue = serverFixture.MemoryModel.Read4x(registerAddress, 1).First();
+            regValue.Should().Be(testValue);
+            client.Disconnect();
+        }
+
+        [Fact(DisplayName = "Code 0x0F: Write multiple coils")]
+        public void Write_Multiple_Coils()
+        {
+            var testValues = new List<bool>()
+            {
+                false,
+                true,
+                false,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true
+            };
+            UInt16 startingAddress = (UInt16)Random.Shared.Next(0, 500);
+
+            serverFixture.MemoryModel.Write0x(startingAddress, new bool[14]);
+            serverFixture.MBServer.RespondWithError = false;
+
+            MBTCPClient client = new MBTCPClient(testIp);
+            client.WriteMultipleCoils(startingAddress, testValues);
+
+            var memValues = serverFixture.MemoryModel.Read0x(startingAddress, (UInt16)testValues.Count());
+
+            memValues.Should().HaveCount(testValues.Count()).And.ContainInOrder(testValues);
+            client.Disconnect();
+            
         }
 
         [Fact(DisplayName = "Code 0x10: Write Single Register")]
