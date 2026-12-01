@@ -133,7 +133,7 @@
         {
             public ExceptionCode ExceptionCode { get; private set; }
             public ReadHoldingRegistersExceptionResponse(ExceptionCode exceptionCode)
-                : base(ModbusFunctionCode.ReadHoldingRegisters)
+                : base(ModbusFunctionCode.ReadHoldingRegisters | ModbusFunctionCode.ErrorMask)
             {
                 if (exceptionCode != (ExceptionCode.IllegalFunction |
                                       ExceptionCode.IllegalDataAddress |

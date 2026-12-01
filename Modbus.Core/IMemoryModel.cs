@@ -13,6 +13,9 @@ namespace Modbus.Core
         IEnumerable<bool> Read0x(UInt16 address, UInt16 length);
         void Write0x(UInt16 address, IEnumerable<bool> values);
 
+        IEnumerable<bool> Read1x(UInt16 address, UInt16 length);
+        void Write1x(UInt16 address, IEnumerable<bool> values);
+
         IEnumerable<Int16> Read4x(UInt16 address, UInt16 length);
         void Write4x(UInt16 address, IEnumerable<Int16> values);
     }

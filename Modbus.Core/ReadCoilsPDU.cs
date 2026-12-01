@@ -19,8 +19,8 @@
             {
                 throw new ArgumentException("Invalid PDU length for ReadCoils request.");
             }
-            UInt16 startAddress = BitConverter.ToUInt16(bytes, 0);
-            UInt16 quantity = BitConverter.ToUInt16(bytes, 2);
+            UInt16 startAddress = UInt16Extensions.FromBytes(bytes[1], bytes[2]);
+            UInt16 quantity = UInt16Extensions.FromBytes(bytes[3], bytes[4]);
             return new ReadCoilsRequest(startAddress, quantity);
         }
 
@@ -98,15 +98,13 @@
                     if (i % 8 == 0 && i != 0)
                     {
                         bytes.Add(workingByte);
-                        workingByte = 0;
+                        workingByte = new byte();
                     }
                     if (coilStatus.ElementAt(i))
                     {
-                        workingByte = (byte)((byte)(workingByte << 1) | 1);
-                    }
-                    else
-                    {
-                        workingByte = (byte)(workingByte << 1);
+                        //The addressed coil should be at the LSB of the first response byte. Additional coils are appended towards the MSB.
+                        byte mask = (byte)(1 << (i % 8));
+                        workingByte |= mask;
                     }
                 }
                 bytes.Add(workingByte);
@@ -127,7 +125,7 @@
         {
             public ExceptionCode ExceptionCode { get; set; }
             public ReadCoilsExceptionResponse(ExceptionCode exceptionCode)
-                : base(ModbusFunctionCode.ReadCoils)
+                : base(ModbusFunctionCode.ReadCoils | ModbusFunctionCode.ErrorMask)
             {
                 ExceptionCode = exceptionCode;
             }

@@ -1,9 +1,10 @@
-﻿using System;
-using System.Net;
+﻿using Modbus.Core;
+using ModbusTCP.Protocol;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using ModbusTCP.Protocol;
-using Modbus.Core;
+using System.Net;
+using static Modbus.Core.MBInvalidFunctionCodeException;
 
 namespace ModbusTCP.Client
 {
@@ -48,15 +49,26 @@ namespace ModbusTCP.Client
                     ReadCoilsPDU.Request(address, count));
 
             var response = SendRequest(rcRequest);
+            if (response.PDU.IsExceptionResponse())
+            {
+                throw new Exception("Received exception response.");
+            }
             var rcResponse = ReadCoilsPDU.ValidResponse(response.PDU);
-            return rcResponse.CoilStatus;
+            return rcResponse.CoilStatus.Take(count);
 
         }
 
         //0x02 - Read Discrete Inputs
-        public void ReadDiscreteInputs(short address, short count)
+        public IEnumerable<bool> ReadDiscreteInputs(UInt16 address, UInt16 count)
         {
+            var rdiRequest =
+                ModbusTCPADU.Wrap(
+                    TransactionID,
+                    ReadDiscreteInputsPDU.Request(address, count));
 
+            var response = SendRequest(rdiRequest);
+            var rdiResponse = ReadDiscreteInputsPDU.ValidResponse(response.PDU);
+            return rdiResponse.InputStatus.Take(count);
         }
 
         //0x03 - Read Holding Registers

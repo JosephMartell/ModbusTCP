@@ -52,6 +52,68 @@ namespace ModubusTCPTest
             client.Status.Should().Be(ClientStatus.Disconnected);
         }
 
+        [Fact(DisplayName = "Code 0x01: Read coils")]
+        public void Read__coils()
+        {
+            MBTCPClient client = new MBTCPClient(testIp);
+
+            var testValues = new List<bool>()
+            {
+                false,
+                true,
+                false,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true
+            };
+
+            serverFixture.MemoryModel.Write0x(72, testValues);
+            //var responsePDU = serverFixture.MBServer.ProcessRequest(requestPDU);
+            //responsePDU.IsExceptionResponse().Should().NotBe(true);
+            //var readCoilsResponse = ReadCoilsPDU.ValidResponse(responsePDU);
+            serverFixture.MBServer.RespondWithError = false;
+            var readValues = client.ReadCoils(72, (UInt16)testValues.Count());
+            client.Disconnect();
+            readValues.Should().HaveCount(testValues.Count()).And.ContainInOrder(testValues);
+        }
+
+        [Fact(DisplayName = "Code 0x02: Read discrete inputs")]
+        public void Read_discrete_inputs()
+        {
+            MBTCPClient client = new MBTCPClient(testIp);
+            UInt16 startAddress = (UInt16)Random.Shared.Next(0, 200);
+            var testValues = new List<bool>()
+            {
+                false,
+                true,
+                false,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true
+            };
+            serverFixture.MemoryModel.Write1x(startAddress, testValues);
+            serverFixture.MBServer.RespondWithError = false;
+            var readValues = client.ReadDiscreteInputs(startAddress, (UInt16)testValues.Count());
+            client.Disconnect();
+            readValues.Should().HaveCount(testValues.Count()).And.ContainInOrder(testValues);
+        }
+
         [Fact(DisplayName ="Code 0x03: Read Single Register")]
         public void Read_register()
         {

@@ -38,7 +38,7 @@ namespace Modbus.Core
                 case ModbusFunctionCode.ReadCoils:
                     return ReadCoils(ReadCoilsPDU.Request(requestPDU));
                 case ModbusFunctionCode.ReadDiscreteInputs:
-                    break;
+                    return ReadDiscreteInputs(ReadDiscreteInputsPDU.Request(requestPDU));
                 case ModbusFunctionCode.ReadHoldingRegisters:
                     return ReadHoldingRegisters(ReadHoldingRegistersPDU.Request(requestPDU));
                 case ModbusFunctionCode.ReadInputRegisters:
@@ -102,7 +102,7 @@ namespace Modbus.Core
             {
                 return ReadCoilsPDU.ExceptionResponse(ExceptionCode.IllegalDataValue);
             }
-            if (request.StartAddress < 0 || request.StartAddress + request.Quantity > 65536)
+            if (request.StartAddress < 0 || request.StartAddress + request.Quantity > 65535)
             {
                 return ReadCoilsPDU.ExceptionResponse(ExceptionCode.IllegalDataAddress);
             }
@@ -119,6 +119,27 @@ namespace Modbus.Core
 
 
         //0x02 - Read Discrete Inputs
+
+        public virtual PDU ReadDiscreteInputs(ReadDiscreteInputsPDU.ReadDiscreteInputsRequest request)
+        {
+            if (request.Quantity < 1 || request.Quantity > 2000)
+            {
+                return ReadDiscreteInputsPDU.ExceptionResponse(ExceptionCode.IllegalDataValue);
+            }
+            if (request.StartAddress < 0 || request.StartAddress + request.Quantity > 65535)
+            {
+                return ReadDiscreteInputsPDU.ExceptionResponse(ExceptionCode.IllegalDataAddress);
+            }
+            try
+            {
+                return ReadDiscreteInputsPDU.ValidResponse(MemoryModel.Read1x(request.StartAddress, request.Quantity));
+            }
+            catch
+            {
+                return ReadDiscreteInputsPDU.ExceptionResponse(ExceptionCode.ServerDeviceBusy);
+            }
+        }
+
         //0x03 - Read Holding Registers
         public virtual PDU ReadHoldingRegisters(ReadHoldingRegistersPDU.ReadHoldingRegistersRequest request)
         {
@@ -126,7 +147,7 @@ namespace Modbus.Core
             {
                 return ReadHoldingRegistersPDU.ExceptionResponse(ExceptionCode.IllegalDataValue);
             }
-            if (request.Address < 0 || request.Address + request.Length > 65536)
+            if (request.Address < 0 || request.Address + request.Length > 65535)
             {
                 return ReadHoldingRegistersPDU.ExceptionResponse(ExceptionCode.IllegalDataAddress);
             }

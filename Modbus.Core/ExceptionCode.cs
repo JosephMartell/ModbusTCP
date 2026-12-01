@@ -28,5 +28,19 @@ namespace Modbus.Core
             FunctionCode = functionCode;
         }
     }
+    
+    
+    public class MBExceptionReponseException
+        : Exception
+        {
+            public ModbusFunctionCode FunctionCode { get; private set; }
+            public ExceptionCode ExceptionCode { get; private set; }
+            public MBExceptionReponseException(ModbusFunctionCode functionCode, ExceptionCode exceptionCode, string message)
+                : base(message)
+            {
+                FunctionCode = functionCode;
+                ExceptionCode = exceptionCode;
+            }
+        }
 
-}
+    }
